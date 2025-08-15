@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Survey — Brand Name Goes Here</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --font-headline:"Inter","Noto Sans JP",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --font-body:"Inter","Noto Sans JP",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+
+      --primary:#C41E3A;
+      --gold:#85754E;
+      --ink:#1a1a1a;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --bg:#fafafa;
+      --surface:#ffffff;
+
+      --header-h:72px;
+
+      --sea1-opacity:.16;
+      --sea2-opacity:.06;
+    }
+    [data-theme="dark"]{
+      --bg:#0d0d0d; --surface:#1a1a1a;
+      --ink:#e5e7eb; --muted:#b7bec8; --line:#333;
+      --sea1-opacity:.18; --sea2-opacity:.05;
+    }
+
+    *{ box-sizing:border-box }
+    html,body{ height:100% }
+    body{ margin:0; color:var(--ink); background:var(--bg); font-family:var(--font-body); line-height:1.6; overflow:hidden; opacity:0; }
+    body.fade-in{ opacity:1; transition: opacity .35s ease; }
+
+    /* BG pattern (same as index) */
+    .bg{ position:fixed; inset:0; z-index:-2;
+      background: radial-gradient(1200px 360px at 50% -120px, rgba(196,30,58,.11), transparent 65%), var(--bg);
+    }
+    .bg::before, .bg::after{
+      content:""; position:absolute; inset:0; pointer-events:none;
+      background-repeat:repeat; background-size:400px 200px;
+      animation: float 30s linear infinite;
+    }
+    .bg::before{
+      opacity:var(--sea1-opacity);
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150"><defs><pattern id="seigaiha" width="50" height="25" patternUnits="userSpaceOnUse"><path d="M0 25a25 25 0 0 1 50 0" fill="none" stroke="%23C41E3A" stroke-width="1.1" opacity="0.7"/><path d="M12.5 25a12.5 12.5 0 0 1 25 0" fill="none" stroke="%23C41E3A" stroke-width="0.8" opacity="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(%23seigaiha)"/></svg>');
+    }
+    .bg::after{
+      opacity:var(--sea2-opacity);
+      animation-duration:45s; animation-direction:reverse; transform:translateY(10px);
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150"><defs><pattern id="seigaiha" width="50" height="25" patternUnits="userSpaceOnUse"><path d="M0 25a25 25 0 0 1 50 0" fill="none" stroke="%231a1a1a" stroke-width="0.9" opacity="0.35"/><path d="M12.5 25a12.5 12.5 0 0 1 25 0" fill="none" stroke="%231a1a1a" stroke-width="0.6" opacity="0.25"/></pattern></defs><rect width="100%" height="100%" fill="url(%23seigaiha)"/></svg>');
+    }
+    [data-theme="dark"] .bg::before{
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150"><defs><pattern id="seigaiha" width="50" height="25" patternUnits="userSpaceOnUse"><path d="M0 25a25 25 0 0 1 50 0" fill="none" stroke="%23ffffff" stroke-width="1.0" opacity="0.62"/><path d="M12.5 25a12.5 12.5 0 0 1 25 0" fill="none" stroke="%23ffffff" stroke-width="0.6" opacity="0.38"/></pattern></defs><rect width="100%" height="100%" fill="url(%23seigaiha)"/></svg>');
+    }
+    [data-theme="dark"] .bg::after{
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150"><defs><pattern id="seigaiha" width="50" height="25" patternUnits="userSpaceOnUse"><path d="M0 25a25 25 0 0 1 50 0" fill="none" stroke="%23ffffff" stroke-width="0.6" opacity="0.2"/><path d="M12.5 25a12.5 12.5 0 0 1 25 0" fill="none" stroke="%23ffffff" stroke-width="0.5" opacity="0.12"/></pattern></defs><rect width="100%" height="100%" fill="url(%23seigaiha)"/></svg>');
+    }
+    @keyframes float{ from{ background-position:0 0 } to{ background-position:400px 0 } }
+
+    /* Header (plain, always visible) */
+    .site-header{
+      position:sticky; top:0; z-index:20; height:var(--header-h);
+      display:flex; align-items:center;
+      backdrop-filter:saturate(180%) blur(6px);
+      background:rgba(255,255,255,.84); border-bottom:1px solid var(--line);
+    }
+    [data-theme="dark"] .site-header{ background:rgba(26,26,26,.8) }
+    .nav{ max-width:1080px; margin:0 auto; padding:0 20px; height:100%; display:flex; align-items:center; justify-content:space-between; width:100%;}
+    .brand{ display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit; }
+    .brand-txt{ line-height:1.1; }
+    .title{ font: 800 20px/1 var(--font-headline); letter-spacing:.2px; color:var(--ink) }
+    .strap{ color:var(--muted); font: 700 12px/1 var(--font-headline); letter-spacing:.06em; text-transform:uppercase; }
+    .logo-slot.sm{ width:40px; height:40px; display:grid; place-items:center; }
+
+    .theme-switch{
+      display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+      font-weight:800; font-family:var(--font-headline);
+      padding:8px 12px; border-radius:999px; border:1px solid transparent;
+      background: var(--gold); color:#fff;
+    }
+
+    /* Receipt chip */
+    .chip{
+      font-size:12px; border:1px solid var(--line); border-radius:999px; padding:6px 10px;
+      background:var(--surface); color:var(--muted); margin-left:10px;
+    }
+
+    /* Panel */
+    .stage{ height:calc(100dvh - var(--header-h)); display:grid; place-items:center; padding:16px; }
+    .panel{
+      width:100%; max-width:900px; max-height:calc(100% - 24px);
+      background:var(--surface); border:1px solid var(--line); border-radius:20px;
+      box-shadow:0 20px 60px rgba(0,0,0,.10); overflow:hidden; display:flex; flex-direction:column;
+    }
+
+    .panel-head{ padding:16px 20px; display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg,#ffffff 0%,#fff9f9 100%); }
+    [data-theme="dark"] .panel-head{ background:linear-gradient(180deg,#1b1b1b 0%,#161616 100%); }
+    .rmeta{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .progress{ height:8px; width:100%; background:#f3f4f6; border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+    .bar{ height:100%; width:0%; background:linear-gradient(90deg,var(--primary),#B1000C); }
+
+    .panel-body{ position:relative; flex:1; overflow:hidden; background:var(--surface); }
+    .track{ display:flex; height:100%; transition: transform .36s cubic-bezier(.22,.61,.36,1); will-change:transform; }
+    .step{ flex:0 0 100%; max-width:100%; padding: clamp(20px, 3vw, 36px); overflow:auto; }
+    h2{ margin:0 0 18px; font-size:clamp(20px,2.2vw,24px); line-height:1.25; }
+
+    /* Controls */
+    .controls{ display:flex; justify-content:space-between; gap:12px; padding:16px 20px; border-top:1px solid var(--line); background:var(--surface); }
+    .navbtn{ border:none; border-radius:12px; padding:13px 18px; font-weight:800; cursor:pointer; }
+    .prev{ background:#e5e7eb } 
+    .next{ background: var(--gold); color:#fff; border:1px solid rgba(0,0,0,.08); box-shadow:0 8px 18px rgba(133,117,78,.25) }
+    [data-theme="dark"] .prev{ background:#1b1c1f; color:#fff }
+
+    /* Inputs / Buttons */
+    .set{ display:flex; gap:12px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid var(--line); background:var(--surface); color:var(--ink);
+      padding:14px 16px; border-radius:14px; cursor:pointer; font-weight:700; font-size:15px; display:inline-flex; align-items:center; gap:8px; }
+    .btn:hover{ transform:translateY(-1px); transition:transform .1s ease; }
+    .opt:checked + .btn{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(196,30,58,.12); }
+
+    .likert .btn{ min-width:128px; justify-content:center; }
+    .ramen{ display:inline-flex; align-items:center; gap:4px; font-size:16px; }
+    .ramen::before{ content:"🍜" }
+    .heat-1::after{ content:"" } .heat-2::after{ content:"🔥" } .heat-3::after{ content:"🔥🔥" } .heat-4::after{ content:"🔥🔥🔥" } .heat-5::after{ content:"🔥🔥🔥🔥" }
+
+    .nps{ display:flex; gap:10px; flex-wrap:wrap; }
+    .score{ width:46px; height:46px; display:grid; place-items:center; border-radius:12px; border:1px solid var(--line); background:var(--surface); cursor:pointer; font-weight:800; }
+    .nps input:checked + .score{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(196,30,58,.12); }
+
+    input[type="text"], textarea, select{
+      width:100%; padding:13px 14px; border:1px solid var(--line); border-radius:12px; font-size:15px; background:var(--surface); color:var(--ink);
+    }
+    textarea{ min-height:120px; resize:vertical }
+    input::placeholder, textarea::placeholder{ color:#9aa2ae }
+    [data-theme="dark"] input::placeholder, [data-theme="dark"] textarea::placeholder{ color:#7b818b }
+    input:focus, textarea:focus, select:focus{ outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(196,30,58,.12); }
+
+    @media (max-width:520px){ :root{ --header-h:64px } .logo-slot.sm{ width:36px;height:36px } }
+    @media (prefers-reduced-motion: reduce){
+      body{ opacity:1 !important; }
+      .panel .track{ transition:none }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader">
+    <nav class="nav">
+      <a href="index.html" class="brand" aria-label="Back to start">
+        <span class="logo-slot sm"><img src="NHLOGO.png" alt="Logo" style="width:100%;height:auto"></span>
+        <span class="brand-txt">
+          <span class="title">Brand Name Goes Here</span><br>
+          <span class="strap">A Nippon Hasha Brand</span>
+        </span>
+      </a>
+      <div class="nav-rt">
+        <span id="rchip" class="chip" hidden></span>
+        <button id="themeToggle" class="theme-switch" aria-pressed="false" title="Toggle dark mode">🌙 Dark</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <section class="panel" id="panel" aria-labelledby="stepTitle">
+      <div class="panel-head">
+        <div class="rmeta">
+          <strong id="stepTitle">Question 1</strong>
+          <span class="muted" id="qTitle">—</span>
+        </div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Survey progress">
+          <div class="bar" id="bar"></div>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <form id="survey" novalidate>
+          <div class="track" id="track">
+
+            <!-- 1 Branch (select) -->
+            <section class="step" data-title="Which branch did you visit?">
+              <h2>Which branch did you visit?</h2>
+              <div class="field">
+                <select name="branch" id="branch" required>
+                  <option value="" disabled selected>Select a branch</option>
+                  <option>BGC High Street</option>
+                  <option>Makati — Ayala Circuit</option>
+                  <option>Greenhills — Promenade</option>
+                  <option>Alabang Town Center</option>
+                </select>
+              </div>
+            </section>
+
+            <!-- 2 First time (yes/no) -->
+            <section class="step" data-title="Is this your first time at this branch?">
+              <h2>Is this your first time at this branch?</h2>
+              <div class="set" role="radiogroup" aria-label="First time at this branch">
+                <label><input class="opt" type="radio" name="first_time" value="Yes" required hidden><span class="btn">Yes</span></label>
+                <label><input class="opt" type="radio" name="first_time" value="No" required hidden><span class="btn">No</span></label>
+              </div>
+            </section>
+
+            <!-- 3 Likert (1-5) -->
+            <section class="step" data-title="Overall experience">
+              <h2>How would you describe your overall experience?</h2>
+              <div class="set likert" role="radiogroup" aria-label="Overall experience">
+                <label><input class="opt" type="radio" name="experience" value="1 Very Poor" required hidden><span class="btn"><span class="ramen heat-1"></span> Very Poor</span></label>
+                <label><input class="opt" type="radio" name="experience" value="2 Poor" required hidden><span class="btn"><span class="ramen heat-2"></span> Poor</span></label>
+                <label><input class="opt" type="radio" name="experience" value="3 Fair" required hidden><span class="btn"><span class="ramen heat-3"></span> Fair</span></label>
+                <label><input class="opt" type="radio" name="experience" value="4 Good" required hidden><span class="btn"><span class="ramen heat-4"></span> Good</span></label>
+                <label><input class="opt" type="radio" name="experience" value="5 Excellent" required hidden><span class="btn"><span class="ramen heat-5"></span> Excellent</span></label>
+              </div>
+            </section>
+
+            <!-- 4 NPS (0-10) -->
+            <section class="step" data-title="Recommend to others (NPS)">
+              <h2>How likely are you to recommend this branch to others?</h2>
+              <div class="set nps" role="radiogroup" aria-label="Recommendation score">
+                <!-- NPS buttons populate via JS -->
+                <template id="npsTpl">
+                  <label><input class="opt" type="radio" name="nps" required hidden><span class="score"></span></label>
+                </template>
+              </div>
+              <div class="hint" aria-hidden="true" style="margin-top:8px;color:var(--muted);font-size:12px">0–6 Detractor • 7–8 Passive • 9–10 Promoter</div>
+            </section>
+
+            <!-- 5 Open text -->
+            <section class="step" data-title="Anything else to share?">
+              <h2>Anything else you want us to know?</h2>
+              <textarea name="comment" id="comment" placeholder="Tell us what went great, or what we can improve."></textarea>
+            </section>
+
+          </div>
+          <!-- prevent implicit submit on Enter inside inputs -->
+          <button type="submit" hidden aria-hidden="true"></button>
+        </form>
+      </div>
+
+      <div class="controls">
+        <button class="navbtn prev" id="prevBtn">← Back</button>
+        <button class="navbtn next" id="nextBtn" disabled>Next →</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Theme toggle (persist from index)
+    (function(){
+      const key='sakura-theme';
+      const root=document.documentElement;
+      const btn=document.getElementById('themeToggle');
+      const saved=localStorage.getItem(key);
+      const prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+      setTheme(saved || (prefersDark?'dark':'light'));
+      btn.addEventListener('click',()=> setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+      function setTheme(t){
+        root.setAttribute('data-theme',t); localStorage.setItem(key,t);
+        const dark=t==='dark';
+        btn.setAttribute('aria-pressed',String(dark));
+        btn.textContent = dark ? '☀︎ Light' : '🌙 Dark';
+      }
+    })();
+
+    // Simple page fade-in
+    (function(){
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        document.body.style.opacity = '1';
+      } else {
+        requestAnimationFrame(()=> document.body.classList.add('fade-in'));
+      }
+    })();
+
+    // Show receipt chip from URL
+    (function(){
+      const p=new URLSearchParams(location.search), r=p.get('receipt');
+      if(r){ const chip=document.getElementById('rchip'); chip.textContent='Receipt: '+r; chip.hidden=false; }
+    })();
+
+    // Build NPS buttons (0..10) from template to avoid manual repetition
+    (function(){
+      const tpl = document.getElementById('npsTpl');
+      const wrap = document.querySelector('.nps');
+      for(let v=0; v<=10; v++){
+        const node = tpl.content.cloneNode(true);
+        const input = node.querySelector('input');
+        const span = node.querySelector('.score');
+        input.value = String(v);
+        input.id = 'nps-' + v;
+        span.textContent = v;
+        span.setAttribute('aria-label', 'Score ' + v);
+        wrap.appendChild(node);
+      }
+      tpl.remove();
+    })();
+
+    // Survey slider logic with validation gating & keyboard support
+    (function(){
+      const track=document.getElementById('track');
+      const steps=[...track.querySelectorAll('.step')];
+      const count=steps.length;
+      const bar=document.getElementById('bar'); 
+      const prog=document.querySelector('.progress');
+      const stepTitle=document.getElementById('stepTitle'); 
+      const qTitle=document.getElementById('qTitle');
+      const prevBtn=document.getElementById('prevBtn'); 
+      const nextBtn=document.getElementById('nextBtn'); 
+      const form=document.getElementById('survey');
+
+      let i=0; 
+      update(); 
+      updateNextAvailability();
+
+      // prevent full form submit on Enter
+      form.addEventListener('submit', (e)=> e.preventDefault());
+
+      prevBtn.addEventListener('click',()=> go(i-1));
+      nextBtn.addEventListener('click',()=>{
+        if(i<count-1){ if(!validateCurrent()) return; go(i+1); }
+        else{
+          if(!validateCurrent()) return;
+          // Generate a lightweight reward code from receipt and redirect
+          const q=new URLSearchParams(location.search);
+          const receipt=q.get('receipt')||'NH-000000';
+          const code=genCode(receipt);
+          window.location.href='rewards.html?'+new URLSearchParams({code}).toString();
+        }
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e)=>{
+        if (e.key === 'ArrowLeft'){ go(i-1); }
+        if (e.key === 'ArrowRight'){ if(validateCurrent()) go(i+1); }
+        if (e.key === 'Enter'){
+          const activeEl = document.activeElement;
+          const inText = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+          if (!inText && validateCurrent()){ e.preventDefault(); nextBtn.click(); }
+        }
+      });
+
+      // Watch inputs on the current step to enable/disable Next
+      steps.forEach((step, idx)=>{
+        step.addEventListener('input', ()=>{ if(idx===i) updateNextAvailability(); });
+        step.addEventListener('change', ()=>{ if(idx===i) updateNextAvailability(); });
+      });
+
+      function go(to){
+        if(to<0||to>=count) return;
+        i=to; track.style.transform='translateX(-'+(i*100)+'%)'; update(); updateNextAvailability(); focusFirst();
+      }
+      function update(){
+        const pct=Math.round((i/(count-1))*100); 
+        bar.style.width=pct+'%';
+        prog.setAttribute('aria-valuenow', String(pct));
+        stepTitle.textContent='Question '+(i+1)+' of '+count;
+        qTitle.textContent=steps[i].dataset.title||'';
+        prevBtn.disabled=i===0;
+        nextBtn.textContent=i===count-1?'Submit →':'Next →';
+      }
+      function updateNextAvailability(){
+        nextBtn.disabled = !validateCurrent();
+      }
+      function validateCurrent(){
+        const req=steps[i].querySelectorAll('[required]');
+        for(const ctrl of req){
+          if(ctrl.type==='radio'){
+            if(!form.querySelector(`input[name="${ctrl.name}"]:checked`)) return false;
+          }else if(ctrl.tagName==='SELECT'){
+            if(!ctrl.value) return false;
+          }else{
+            if(!ctrl.value?.trim()) return false;
+          }
+        }
+        return true;
+      }
+      function focusFirst(){
+        const focusEl=steps[i].querySelector('input,select,textarea,.btn,.score');
+        if(focusEl) setTimeout(()=> focusEl.focus(), 0);
+      }
+      function genCode(rec){ let h=0; for(const c of rec){ h=((h<<5)-h)+c.charCodeAt(0); h|=0; } return 'NHGZ-'+Math.abs(h).toString(36).toUpperCase().slice(-6).padStart(6,'0'); }
+    })();
+  </script>
+</body>
+</html>

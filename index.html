@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Survey — Brand Name Goes Here</title>
+
+  <!-- Brand-guideline fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --font-headline:"Inter","Noto Sans JP",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --font-body:"Inter","Noto Sans JP",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+
+      --primary:#C41E3A;      /* Nippon red */
+      --gold:#85754E;         /* requested gold */
+      --ink:#1a1a1a;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --bg:#fafafa;
+      --surface:#ffffff;
+
+      --header-h:72px;
+
+      /* thicker/closer animated seigaiha */
+      --sea1-opacity:.16;
+      --sea2-opacity:.06;
+    }
+    [data-theme="dark"]{
+      --bg:#0d0d0d; --surface:#1a1a1a;
+      --ink:#e5e7eb; --muted:#b7bec8; --line:#333;
+      --sea1-opacity:.18; --sea2-opacity:.05;
+    }
+
+    *{ box-sizing:border-box }
+    html,body{ height:100% }
+    body{
+      margin:0; color:var(--ink); background:var(--bg);
+      font-family:var(--font-body); line-height:1.6; overflow:hidden;
+      transition: opacity .35s ease;
+    }
+
+    /* ---------- Animated seigaiha background ---------- */
+    .bg{ position:fixed; inset:0; z-index:-2;
+      background: radial-gradient(1200px 360px at 50% -120px, rgba(196,30,58,.11), transparent 65%), var(--bg);
+    }
+    .bg::before, .bg::after{
+      content:""; position:absolute; inset:0; pointer-events:none;
+      background-repeat:repeat; background-size:400px 200px;
+      animation: float 30s linear infinite;
+    }
+    .bg::before{
+      opacity:var(--sea1-opacity);
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150"><defs><pattern id="seigaiha" width="50" height="25" patternUnits="userSpaceOnUse"><path d="M0 25a25 25 0 0 1 50 0" fill="none" stroke="%23C41E3A" stroke-width="1.1" opacity="0.7"/><path d="M12.5 25a12.5 12.5 0 0 1 25 0" fill="none" stroke="%23C41E3A" stroke-width="0.8" opacity="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(%23seigaiha)"/></svg>');
+    }
+    .bg::after{
+      opacity:var(--sea2-opacity);
+      animation-duration:45s; animation-direction:reverse; transform:translateY(10px);
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150"><defs><pattern id="seigaiha" width="50" height="25" patternUnits="userSpaceOnUse"><path d="M0 25a25 25 0 0 1 50 0" fill="none" stroke="%231a1a1a" stroke-width="0.9" opacity="0.35"/><path d="M12.5 25a12.5 12.5 0 0 1 25 0" fill="none" stroke="%231a1a1a" stroke-width="0.6" opacity="0.25"/></pattern></defs><rect width="100%" height="100%" fill="url(%23seigaiha)"/></svg>');
+    }
+    [data-theme="dark"] .bg::before{
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150"><defs><pattern id="seigaiha" width="50" height="25" patternUnits="userSpaceOnUse"><path d="M0 25a25 25 0 0 1 50 0" fill="none" stroke="%23ffffff" stroke-width="1.0" opacity="0.62"/><path d="M12.5 25a12.5 12.5 0 0 1 25 0" fill="none" stroke="%23ffffff" stroke-width="0.6" opacity="0.38"/></pattern></defs><rect width="100%" height="100%" fill="url(%23seigaiha)"/></svg>');
+    }
+    [data-theme="dark"] .bg::after{
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150"><defs><pattern id="seigaiha" width="50" height="25" patternUnits="userSpaceOnUse"><path d="M0 25a25 25 0 0 1 50 0" fill="none" stroke="%23ffffff" stroke-width="0.6" opacity="0.2"/><path d="M12.5 25a12.5 12.5 0 0 1 25 0" fill="none" stroke="%23ffffff" stroke-width="0.5" opacity="0.12"/></pattern></defs><rect width="100%" height="100%" fill="url(%23seigaiha)"/></svg>');
+    }
+    @keyframes float{ from{ background-position:0 0 } to{ background-position:400px 0 } }
+
+    /* ---------- Header (hidden until after transition) ---------- */
+    .site-header{
+      position:sticky; top:0; z-index:10; height:var(--header-h);
+      display:flex; align-items:center;
+      backdrop-filter:saturate(180%) blur(6px);
+      background:rgba(255,255,255,.84); border-bottom:1px solid var(--line);
+      opacity:0; transition:opacity .35s ease .05s; pointer-events:none;
+    }
+    [data-theme="dark"] .site-header{ background:rgba(26,26,26,.8) }
+    .nav{ max-width:1080px; margin:0 auto; padding:0 20px; height:100%; display:flex; align-items:center; justify-content:space-between; width:100%;}
+    .brand{ display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit; }
+    .brand-txt{ line-height:1.1; opacity:0; transform:translateY(6px); transition:opacity .25s ease .06s, transform .25s ease .06s; }
+    .site-header.ready .brand-txt{ opacity:1; transform:none; }
+    .title{ font: 800 20px/1 var(--font-headline); letter-spacing:.2px; color:var(--ink) }
+    .strap{ color:var(--muted); font: 700 12px/1 var(--font-headline); letter-spacing:.06em; text-transform:uppercase; }
+
+    /* Smaller header logo target */
+    .logo-slot.sm{ width:40px; height:40px; display:grid; place-items:center; }
+
+    /* Header theme toggle */
+    .theme-switch{
+      display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+      font-weight:800; font-family:var(--font-headline);
+      padding:8px 12px; border-radius:999px; border:1px solid transparent;
+      background: var(--gold); color:#fff;
+      opacity:0; transform:translateY(6px);
+      transition:opacity .25s ease .1s, transform .25s ease .1s, filter .2s ease;
+    }
+    .theme-switch:hover{ filter:brightness(1.05) }
+    .site-header.ready .theme-switch{ opacity:1; transform:none; }
+    .site-header.show{ opacity:1; pointer-events:auto; }
+
+    /* ---------- Landing hero ---------- */
+    .hero{
+      min-height:calc(100dvh - var(--header-h));
+      display:grid; place-items:center; padding:28px; text-align:center;
+      transition: filter .35s ease, opacity .35s ease;
+      position:relative;
+    }
+    .hero.blurred{ filter: blur(8px) saturate(85%); opacity:.35; pointer-events:none; }
+    .wrap{ max-width:960px; margin:0 auto; }
+
+    /* ONE moving logo */
+    .logo-slot.lg{ width:132px; height:132px; display:grid; place-items:center; margin:0 auto 16px; }
+    .logo-wrap{
+      width:100%; height:100%; border-radius:50%; display:grid; place-items:center; overflow:hidden;
+      background: radial-gradient(110% 110% at 30% 30%, #141414, #000 60%);
+      box-shadow: 0 22px 60px rgba(0,0,0,.28);
+      border:2px solid var(--gold);
+    }
+    .logo-wrap img{ width:68%; height:auto; display:block; }
+
+    h1{ margin:12px 0 6px; font:800 clamp(30px,5vw,48px)/1.1 var(--font-headline); letter-spacing:-.3px; color:var(--ink) }
+    .subtitle{ font:600 clamp(15px,2.6vw,18px)/1.3 var(--font-headline); color:var(--muted); margin-bottom:10px }
+    .strap-hero{ display:inline-flex; gap:10px; align-items:center; margin:14px 0 28px; color:var(--primary);
+      font-weight:800; font-size:12px; letter-spacing:.12em; text-transform:uppercase; padding:8px 16px;
+      border:1px solid rgba(196,30,58,.2); border-radius:999px; background:rgba(196,30,58,.05); backdrop-filter:saturate(160%) blur(8px);
+    }
+    .lead{ color:#4b5563; font-size:clamp(15px,2.4vw,18px); max-width:650px; margin:0 auto 26px }
+    [data-theme="dark"] .lead{ color:#c9cfd6 }
+
+    /* Start button now in gold */
+    .cta{
+      display:inline-flex; align-items:center; gap:12px; padding:14px 28px; border-radius:16px;
+      font:800 16px/1 var(--font-body); color:#fff; text-decoration:none; letter-spacing:.2px;
+      background: var(--gold); border:1px solid rgba(0,0,0,.08);
+      box-shadow:0 16px 32px rgba(133,117,78,.25);
+      transition:transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .cta:hover{ transform:translateY(-2px); box-shadow:0 20px 40px rgba(133,117,78,.35); filter:brightness(1.03) }
+
+    .footer{ position:absolute; left:0; right:0; bottom:10px; display:flex; justify-content:center; }
+    .badge{ font-size:12px; color:var(--muted); background:var(--surface); border:1px solid var(--line); padding:8px 12px; border-radius:999px; backdrop-filter:blur(8px) }
+
+    /* ---------- Form panel (hidden until reveal) ---------- */
+    .stage{ display:grid; place-items:center; padding:16px; height:calc(100dvh - var(--header-h)); }
+    .panel{
+      width:100%; max-width:860px; max-height:calc(100% - 24px);
+      background:var(--surface); border:1px solid var(--line); border-radius:20px;
+      box-shadow:0 20px 60px rgba(0,0,0,.10); overflow:hidden; display:flex; flex-direction:column;
+      opacity:0; transform:translateY(16px); transition:opacity .35s ease, transform .45s cubic-bezier(.22,.61,.36,1); pointer-events:none;
+    }
+    .panel.show{ opacity:1; transform:none; pointer-events:auto; }
+
+    .panel-head{ padding:18px 22px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg,#ffffff 0%,#fff9f9 100%); }
+    [data-theme="dark"] .panel-head{ background:linear-gradient(180deg,#1b1b1b 0%,#161616 100%); }
+    .hgroup h2{ margin:0; font:800 clamp(20px,2.6vw,26px)/1.2 var(--font-headline); }
+    .hgroup .sub{ color:var(--muted); font-size:13px; }
+
+    .panel-body{ flex:1; overflow:auto; background:var(--surface); }
+    .content{ padding:20px; }
+    label{ display:block; font:800 14px/1 var(--font-headline); margin:16px 0 6px }
+    .req{ color:var(--primary); margin-left:4px; }
+    input[type="text"], input[type="email"]{
+      width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:12px; font-size:15px; outline:none; background:var(--surface); color:var(--ink);
+    }
+    input::placeholder{ color:#9aa2ae } [data-theme="dark"] input::placeholder{ color:#7b818b }
+    input[type="text"]:focus, input[type="email"]:focus{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(196,30,58,.15) }
+
+    .inline{ display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+    .hint{ color:var(--muted); font-size:12px }
+    .checks{ margin-top:8px; display:grid; gap:6px }
+    .check{ display:flex; align-items:flex-start; gap:10px }
+    .check input{ accent-color:var(--primary); width:16px; height:16px; margin-top:2px }
+    .check div{ font-size:13px; line-height:1.45; color:var(--ink) }
+    .check small{ color:var(--muted); display:block; margin-top:2px; font-size:11.5px }
+    .actions{ display:flex; gap:12px; align-items:center; margin-top:18px; flex-wrap:wrap }
+    .btn{ appearance:none; border:none; cursor:pointer; border-radius:14px; padding:12px 18px; font-weight:800; letter-spacing:.2px; font-family:var(--font-headline) }
+    .btn-primary{ background:var(--gold); color:#fff; border:1px solid rgba(0,0,0,.08); box-shadow:0 8px 18px rgba(133,117,78,.25) }
+    .btn-primary:disabled{ opacity:.55; cursor:not-allowed; box-shadow:none }
+    .footbar{ padding:12px 20px; border-top:1px solid var(--line); background:var(--surface); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+
+    a, a:visited, a:active { color:#5b5b5b; }
+    a:hover { text-decoration:underline; }
+
+    /* ---------- Centered logo overlay for cross-page nav ---------- */
+    .overlay{
+      position:fixed; inset:0; background:rgba(0,0,0,.12);
+      backdrop-filter: blur(10px) saturate(120%);
+      opacity:0; pointer-events:none; transition:opacity .28s ease;
+      display:grid; place-items:center; z-index:9999;
+    }
+    .overlay.show{ opacity:1; pointer-events:auto; }
+
+    /* Animated window */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      60% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .overlay-window{
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 28px 36px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      border: 2px solid var(--gold);
+      min-width: 280px;
+      animation: popIn .4s ease-out forwards;
+    }
+
+    /* Logo + pulse while loading */
+    .overlay .logo{
+      width:110px; height:110px; border-radius:50%;
+      display:grid; place-items:center; overflow:hidden; margin:0 auto;
+      background: radial-gradient(110% 110% at 30% 30%, #141414, #000 60%);
+      border:2px solid var(--gold); box-shadow:0 20px 60px rgba(0,0,0,.25);
+    }
+    .overlay .logo img{ width:58%; height:auto; display:block }
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .overlay.show .logo { animation: pulseLogo 1.2s ease-in-out infinite; }
+
+    .overlay .txt{
+      margin-top:14px; font-weight:800; font-family:var(--font-headline);
+    }
+
+    @media (max-width:520px){ :root{ --header-h:64px } .logo-slot.sm{ width:36px;height:36px } }
+    @media (prefers-reduced-motion: reduce){
+      .hero{ transition:none } .panel{ transition:none } .site-header{ transition:none }
+      .overlay, .overlay *{ transition:none !important; animation:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+
+  <!-- Header (hidden initially) -->
+  <header class="site-header" id="siteHeader">
+    <nav class="nav">
+      <a href="#" class="brand" id="brandLink" aria-label="Back to start">
+        <span id="headerLogoSlot" class="logo-slot sm"></span>
+        <span class="brand-txt">
+          <span class="title">Brand Name Goes Here</span><br>
+          <span class="strap">A Nippon Hasha Brand</span>
+        </span>
+      </a>
+      <div class="nav-rt">
+        <button id="themeToggleHeader" class="theme-switch" aria-pressed="false" title="Toggle dark mode">🌙 Dark</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Landing hero -->
+  <section class="hero" id="hero">
+    <div class="wrap">
+      <!-- ONE moving logo lives here first -->
+      <div id="heroLogoSlot" class="logo-slot lg">
+        <span id="flyLogo" class="logo-wrap">
+          <img src="NHLOGO.png" alt="Brand logo">
+        </span>
+      </div>
+
+      <h1>Brand Name Goes Here</h1>
+      <div class="subtitle">A Nippon Hasha Brand</div>
+      <div class="strap-hero">Customer Survey</div>
+      <p class="lead">We’d love to hear about your dining experience! Share your thoughts and receive a little thank‑you on your next visit.</p>
+      <!-- keep in‑page transition; no navigation here -->
+      <a href="#start" class="cta" id="startBtn">Start Survey →</a>
+    </div>
+
+    <div class="footer"><div class="badge">© <span id="year"></span> Nippon Hasha</div></div>
+  </section>
+
+  <!-- Form panel (hidden until reveal) -->
+  <main class="stage">
+    <section class="panel" id="panel" aria-labelledby="start-title">
+      <div class="panel-head">
+        <div class="hgroup">
+          <h2 id="start-title">Start your survey</h2>
+          <div class="sub">Takes about 10 minutes.</div>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="content">
+          <form id="gateForm" novalidate>
+            <label for="receipt">Receipt Number<span class="req" aria-hidden="true">*</span></label>
+            <div class="inline">
+              <input id="receipt" name="receipt" type="text" inputmode="latin" placeholder="e.g., NH-123456" required aria-describedby="receipt-hint" maxlength="24" />
+              <a href="#" id="whereLink" class="hint">Where to find?</a>
+            </div>
+            <div class="hint" id="receipt-hint">Near the top of your receipt labeled “Receipt No.” Example: <code>NH-123456</code> or <code>2025-08-11-000123</code>.</div>
+
+            <div class="inline" style="gap:14px; margin-top:12px;">
+              <div style="flex:1; min-width:240px;">
+                <label for="email">Email<span class="req" aria-hidden="true">*</span></label>
+                <input id="email" name="email" type="email" placeholder="you@example.com" required />
+              </div>
+              <div style="flex:1; min-width:240px;">
+                <label for="name">Name <span class="sub" style="font-weight:400;">(optional)</span></label>
+                <input id="name" name="name" type="text" placeholder="Juan Dela Cruz" />
+              </div>
+            </div>
+
+            <div class="checks" aria-label="Consent options">
+              <label class="check">
+                <input id="dpa" name="dpa" type="checkbox" required />
+                <div>
+                  I agree to the <a href="#" target="_blank" rel="noopener">Philippine Data Privacy Act</a> and consent to processing my responses for service improvement.
+                  <small>Required before starting the survey.</small>
+                </div>
+              </label>
+              <label class="check">
+                <input id="promo" name="promo" type="checkbox" />
+                <div>
+                  I’d like to receive emails about promos and updates.
+                  <small>Optional. You can unsubscribe anytime.</small>
+                </div>
+              </label>
+            </div>
+
+            <div class="actions">
+              <button id="continueBtn" class="btn btn-primary" disabled>Continue</button>
+              <span class="hint" id="formFoot">Fill the required fields to continue.</span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="footbar">
+        <span class="hint">One claim per receipt.</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- centered logo overlay for cross-page nav -->
+  <div class="overlay" id="overlay" aria-live="polite" aria-label="Loading survey">
+    <div class="overlay-window" role="dialog" aria-modal="true">
+      <div class="logo"><img src="NHLOGO.png" alt="Brand logo"></div>
+      <div class="txt">Loading survey…</div>
+    </div>
+  </div>
+
+  <script>
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Theme toggle (header only)
+    (function(){
+      const key='sakura-theme';
+      const root=document.documentElement;
+      const btn=document.getElementById('themeToggleHeader');
+      const saved=localStorage.getItem(key);
+      const prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+      setTheme(saved || (prefersDark?'dark':'light'));
+      btn.addEventListener('click',()=> setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+      function setTheme(t){
+        root.setAttribute('data-theme',t); localStorage.setItem(key,t);
+        const dark=t==='dark';
+        btn.setAttribute('aria-pressed',String(dark));
+        btn.textContent = dark ? '☀︎ Light' : '🌙 Dark';
+      }
+    })();
+
+    // FLIP: one real logo element (#flyLogo) moves between slots, then UI slides in
+    (function(){
+      const startBtn = document.getElementById('startBtn');
+      const brandLink = document.getElementById('brandLink');
+      const hero = document.getElementById('hero');
+      const siteHeader = document.getElementById('siteHeader');
+      const panel = document.getElementById('panel');
+
+      const heroSlot = document.getElementById('heroLogoSlot');
+      const headerSlot = document.getElementById('headerLogoSlot');
+      const logo = document.getElementById('flyLogo');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function flyTo(toSlot, after){
+        const start = logo.getBoundingClientRect();
+        const end = toSlot.getBoundingClientRect();
+        const dx = (end.left + end.width/2) - (start.left + start.width/2);
+        const dy = (end.top + end.height/2) - (start.top + start.height/2);
+        const scale = end.width / start.width;
+
+        const prevStyles = logo.getAttribute('style') || '';
+        Object.assign(logo.style, {
+          position:'fixed', left:start.left+'px', top:start.top+'px',
+          width:start.width+'px', height:start.height+'px',
+          margin:'0', zIndex:'9999', transform:'none',
+          transition:'transform .55s cubic-bezier(.22,.61,.36,1)'
+        });
+        requestAnimationFrame(()=>{ logo.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`; });
+
+        function finish(){
+          logo.style.transition='none';
+          toSlot.appendChild(logo);
+          logo.setAttribute('style', prevStyles);
+          after && after();
+        }
+        logo.addEventListener('transitionend', finish, {once:true});
+      }
+
+      // Forward transition (Start Survey → open in-page form)
+      startBtn.addEventListener('click', (e)=>{
+        e.preventDefault();
+        if(prefersReduced){
+          hero.style.display='none'; siteHeader.classList.add('show','ready'); panel.classList.add('show'); headerSlot.appendChild(logo); return;
+        }
+        hero.classList.add('blurred');
+        flyTo(headerSlot, ()=>{
+          siteHeader.classList.add('show');
+          requestAnimationFrame(()=> siteHeader.classList.add('ready')); // reveal header text & button
+          setTimeout(()=> panel.classList.add('show'), 120);             // then slide panel
+          setTimeout(()=>{ hero.style.display='none'; hero.classList.remove('blurred'); }, 160);
+        });
+      });
+
+      // Back / replay
+      brandLink.addEventListener('click', (e)=>{
+        e.preventDefault();
+        if(prefersReduced){
+          siteHeader.classList.remove('show','ready'); panel.classList.remove('show'); hero.style.display='grid'; heroSlot.appendChild(logo); return;
+        }
+        hero.style.display='grid'; hero.style.opacity='0';
+        panel.classList.remove('show');
+        siteHeader.classList.remove('ready'); // fade out texts
+        flyTo(heroSlot, ()=>{
+          siteHeader.classList.remove('show');
+          hero.style.opacity='1';
+        });
+      });
+    })();
+
+    // Minimal form validation + navigate to survey.html with animated overlay (2s)
+    (function(){
+      const $ = (s)=>document.querySelector(s);
+      const form=$('#gateForm'); const receipt=$('#receipt'); const email=$('#email'); const dpa=$('#dpa'); const continueBtn=$('#continueBtn'); const foot=$('#formFoot');
+      const overlay=$('#overlay');
+
+      function validate(){
+        const ok=receipt.value.trim().length>0 && email.validity.valid && dpa.checked;
+        continueBtn.disabled=!ok;
+        foot.textContent= ok ? 'All set — press Enter or click Continue.' : 'Fill the required fields to continue.';
+      }
+      ['input','change','blur'].forEach(evt=> form.addEventListener(evt, validate));
+      form.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && !e.shiftKey){ if(!continueBtn.disabled){ e.preventDefault(); continueBtn.click(); } }});
+      form.addEventListener('submit', (e)=> e.preventDefault());
+
+      continueBtn.addEventListener('click', ()=>{
+        if(continueBtn.disabled) return;
+
+        // 1) enable survey.html fade-in
+        try { sessionStorage.setItem('nh_fade_in','1'); } catch {}
+
+        // 2) build query params from the gate form
+        const params = new URLSearchParams({
+          receipt: receipt.value.trim(),
+          email:   email.value.trim(),
+          name:    $('#name').value.trim(),
+          promo:   $('#promo').checked ? '1' : '0'
+        }).toString();
+
+        // 3) show overlay window (centered, animated). Keep page visible underneath.
+        overlay.classList.add('show');
+
+        // 4) navigate after 2s (simulate connecting/DB work)
+        setTimeout(()=>{ window.location.href = 'survey.html?' + params; }, 2000);
+      });
+
+      validate();
+    })();
+  </script>
+</body>
+</html>
